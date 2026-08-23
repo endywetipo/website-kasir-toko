@@ -73,14 +73,9 @@ function getCartTotal() {
 
 function renderCart() {
   const container = document.getElementById("cartItems");
-  const emptyMsg = document.getElementById("cartEmptyMsg");
-
   if (cart.length === 0) {
-    container.innerHTML = "";
-    container.appendChild(emptyMsg);
-    emptyMsg.hidden = false;
+    container.innerHTML = '<p class="cart-empty" id="cartEmptyMsg">Keranjang masih kosong.</p>';
   } else {
-    emptyMsg.hidden = true;
     container.innerHTML = cart.map((item) => `
       <div class="cart-item">
         <div class="ci-top">
