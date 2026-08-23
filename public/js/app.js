@@ -49,20 +49,42 @@ function closeSidebarMobile() {
 function updateDashboardStats() {
   const today = new Date().toDateString();
   const todaysTrx = transactions.filter((t) => new Date(t.date).toDateString() === today);
-  const revenue = todaysTrx.reduce((sum, t) => sum + t.total, 0);
+  const revenue = todaysTrx.reduce((sum, t) => sum + Number(t.total || 0), 0);
+  const lowStock = products.filter((p) => Number(p.stock) <= 5);
 
   document.getElementById("statTrxCount").textContent = todaysTrx.length;
   document.getElementById("statRevenue").textContent = formatRupiah(revenue);
   document.getElementById("statProductCount").textContent = products.length;
+  document.getElementById("statLowStock").textContent = lowStock.length;
 
   const qtyByProduct = {};
   transactions.forEach((t) => {
-    t.items.forEach((item) => {
-      qtyByProduct[item.name] = (qtyByProduct[item.name] || 0) + item.quantity;
+    (t.items || []).forEach((item) => {
+      qtyByProduct[item.name] = (qtyByProduct[item.name] || 0) + Number(item.quantity || 0);
     });
   });
-  const topEntry = Object.entries(qtyByProduct).sort((a, b) => b[1] - a[1])[0];
+  const topEntries = Object.entries(qtyByProduct).sort((a, b) => b[1] - a[1]);
+  const topEntry = topEntries[0];
   document.getElementById("statTopProduct").textContent = topEntry ? `${topEntry[0]} (${topEntry[1]}x)` : "—";
+
+  const topProductList = document.getElementById("topProductList");
+  const maxQty = topEntries[0]?.[1] || 1;
+  topProductList.innerHTML = topEntries.length ? topEntries.slice(0, 4).map(([name, qty], index) => `
+    <div class="insight-row">
+      <span class="rank-badge">${String(index + 1).padStart(2, "0")}</span>
+      <div class="insight-main"><strong>${escapeHtml(name)}</strong><span class="insight-bar"><i style="width:${Math.max(12, (qty / maxQty) * 100)}%"></i></span></div>
+      <b>${qty}x</b>
+    </div>
+  `).join("") : '<p class="empty-hint">Data produk terlaris akan muncul setelah transaksi.</p>';
+
+  const lowStockList = document.getElementById("lowStockList");
+  lowStockList.innerHTML = lowStock.length ? lowStock.slice(0, 4).map((product) => `
+    <div class="insight-row">
+      <span class="product-dot product-dot--warn"></span>
+      <div class="insight-main"><strong>${escapeHtml(product.name)}</strong><span class="insight-note">${escapeHtml(product.category)}</span></div>
+      <b class="stock-warning">${product.stock} tersisa</b>
+    </div>
+  `).join("") : '<p class="empty-hint">Semua stok dalam kondisi aman.</p>';
 
   const recentList = document.getElementById("recentTrxList");
   const recent = getRecentTransactions(5);
@@ -71,8 +93,8 @@ function updateDashboardStats() {
   } else {
     recentList.innerHTML = recent.map((t) => `
       <div class="recent-row">
-        <span class="rid">${t.id}</span>
-        <span>${t.items.length} item</span>
+        <span class="rid">${escapeHtml(t.id)}</span>
+        <span>${(t.items || []).length} item • ${escapeHtml(t.customer || "Umum")}</span>
         <span class="ramt">${formatRupiah(t.total)}</span>
       </div>
     `).join("");
@@ -199,6 +221,9 @@ function bindEvents() {
   });
 
   /* ----- Halaman Riwayat ----- */
+  document.getElementById("historySearch").addEventListener("input", renderHistoryTable);
+  document.getElementById("exportHistoryBtn").addEventListener("click", exportHistoryCsv);
+
   document.getElementById("historyTableBody").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-view-receipt]");
     if (btn) openReceiptById(btn.dataset.viewReceipt);
@@ -257,9 +282,11 @@ function openProductModal(id) {
     document.getElementById("productCategory").value = product.category;
     document.getElementById("productPrice").value = product.price;
     document.getElementById("productStock").value = product.stock;
+    document.getElementById("productImage").value = product.image || "";
   } else {
     document.getElementById("productModalTitle").textContent = "Tambah Produk";
     document.getElementById("productId").value = "";
+    document.getElementById("productImage").value = "";
   }
   openModal("productModalOverlay");
 }
@@ -272,6 +299,7 @@ async function handleProductFormSubmit(e) {
     category: document.getElementById("productCategory").value,
     price: document.getElementById("productPrice").value,
     stock: document.getElementById("productStock").value,
+    image: document.getElementById("productImage").value,
   };
 
   const { valid, errors } = validateProduct(data);
@@ -330,12 +358,16 @@ async function init() {
   applyTheme(loadTheme());
   bindEvents();
 
-  try {
-    const [, ] = await Promise.all([refreshProductsCache(), refreshTransactionsCache()]);
-    settingsCache = await Api.getSettings();
-  } catch (err) {
-    showToast("Tidak dapat terhubung ke server. Pastikan server sudah berjalan.", "error");
-    console.error(err);
+  const [productsResult, transactionsResult, settingsResult] = await Promise.allSettled([
+    refreshProductsCache(),
+    refreshTransactionsCache(),
+    Api.getSettings(),
+  ]);
+  if (settingsResult.status === "fulfilled") settingsCache = settingsResult.value;
+  const failedRequests = [productsResult, transactionsResult, settingsResult].filter((result) => result.status === "rejected");
+  if (failedRequests.length) {
+    showToast("Sebagian data belum termuat. Pastikan server tetap berjalan.", "error");
+    failedRequests.forEach((result) => console.error(result.reason));
   }
 
   applySettingsToUI();

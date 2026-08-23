@@ -43,11 +43,11 @@ router.post("/", (req, res) => {
   const { valid, errors } = validateProductInput(req.body);
   if (!valid) return res.status(400).json({ errors });
 
-  const { name, category, price, stock } = req.body;
+  const { name, category, price, stock, image } = req.body;
   const createdAt = new Date().toISOString().slice(0, 10);
   const result = db
-    .prepare("INSERT INTO products (name, category, price, stock, image, createdAt) VALUES (?, ?, ?, ?, '', ?)")
-    .run(String(name).trim(), String(category).trim(), Number(price), Number(stock), createdAt);
+    .prepare("INSERT INTO products (name, category, price, stock, image, createdAt) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(String(name).trim(), String(category).trim(), Number(price), Number(stock), typeof image === "string" ? image.trim() : "", createdAt);
 
   const product = db.prepare("SELECT * FROM products WHERE id = ?").get(result.lastInsertRowid);
   res.status(201).json(product);
@@ -62,12 +62,13 @@ router.put("/:id", (req, res) => {
   const { valid, errors } = validateProductInput(req.body);
   if (!valid) return res.status(400).json({ errors });
 
-  const { name, category, price, stock } = req.body;
-  db.prepare("UPDATE products SET name = ?, category = ?, price = ?, stock = ? WHERE id = ?").run(
+  const { name, category, price, stock, image } = req.body;
+  db.prepare("UPDATE products SET name = ?, category = ?, price = ?, stock = ?, image = ? WHERE id = ?").run(
     String(name).trim(),
     String(category).trim(),
     Number(price),
     Number(stock),
+    typeof image === "string" ? image.trim() : existing.image || "",
     id
   );
 

@@ -94,6 +94,12 @@ function renderCart() {
     `).join("");
   }
 
+  const itemCountEl = document.getElementById("receiptItemCount");
+  if (itemCountEl) {
+    const quantity = cart.reduce((sum, item) => sum + item.quantity, 0);
+    itemCountEl.textContent = `${quantity} item${quantity === 1 ? "" : ""}`;
+  }
+
   const subtotal = getCartSubtotal();
   const total = getCartTotal();
   document.getElementById("cartSubtotal").textContent = formatRupiah(subtotal);

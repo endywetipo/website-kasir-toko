@@ -36,7 +36,7 @@ router.get("/", (req, res) => {
 
 // POST checkout: { items: [{ productId, quantity }], paid }
 router.post("/checkout", (req, res) => {
-  const { items, paid } = req.body;
+  const { items, paid, customer, paymentMethod } = req.body;
 
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ message: "Keranjang masih kosong." });
@@ -44,6 +44,10 @@ router.post("/checkout", (req, res) => {
   if (paid === undefined || paid === null || paid === "" || isNaN(paid)) {
     return res.status(400).json({ message: "Uang pembayaran harus berupa angka." });
   }
+
+  const normalizedCustomer = String(customer || "Umum").trim().slice(0, 80) || "Umum";
+  const allowedPaymentMethods = ["Tunai", "QRIS", "Transfer", "Debit"];
+  const normalizedPaymentMethod = allowedPaymentMethods.includes(paymentMethod) ? paymentMethod : "Tunai";
 
   // Hitung ulang harga & validasi stok di server (jangan percaya harga dari client).
   const cartLines = [];
@@ -87,9 +91,9 @@ router.post("/checkout", (req, res) => {
       db.prepare("UPDATE products SET stock = stock - ? WHERE id = ?").run(line.quantity, line.productId);
     });
     db.prepare(
-      `INSERT INTO transactions (id, date, items, subtotal, discount, total, paid, change, paymentMethod)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Tunai')`
-    ).run(id, date, JSON.stringify(cartLines), subtotal, discount, total, paidAmount, change);
+      `INSERT INTO transactions (id, date, items, subtotal, discount, total, paid, change, paymentMethod, customer)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(id, date, JSON.stringify(cartLines), subtotal, discount, total, paidAmount, change, normalizedPaymentMethod, normalizedCustomer);
   });
   runCheckout();
 
@@ -102,7 +106,8 @@ router.post("/checkout", (req, res) => {
     total,
     paid: paidAmount,
     change,
-    paymentMethod: "Tunai",
+    paymentMethod: normalizedPaymentMethod,
+    customer: normalizedCustomer,
   });
 });
 

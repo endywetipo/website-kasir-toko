@@ -20,10 +20,10 @@
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
       <div class="brand">
-        <span class="brand-mark">K</span>
+        <span class="brand-mark">KS</span>
         <div class="brand-text">
           <span class="brand-store" id="storeName">Toko Saya</span>
-          <span class="brand-sub">Kasir Digital</span>
+          <span class="brand-sub">Point of Sale • v2.0</span>
         </div>
       </div>
     </div>
@@ -58,7 +58,8 @@
         <span>Riwayat</span>
       </button>
       <div class="sidebar-foot">
-        <p>Data tersimpan di browser ini saja.</p>
+        <span class="server-status"><i></i> Server lokal aktif</span>
+        <p>Data tersimpan di SQLite server.</p>
       </div>
     </nav>
     <div class="sidebar-scrim" id="sidebarScrim"></div>
@@ -73,7 +74,11 @@
             <p class="eyebrow">Ringkasan</p>
             <h1>Dashboard</h1>
           </div>
-          <span class="today-date" id="todayDate"></span>
+          <div class="page-head-actions">
+            <span class="today-date" id="todayDate"></span>
+            <span class="live-chip"><i></i> Operasional</span>
+            <button class="btn btn-primary btn-compact" data-goto="transaksi">+ Transaksi Baru</button>
+          </div>
         </div>
         <div class="stat-grid">
           <div class="stat-card">
@@ -92,13 +97,27 @@
             <span class="stat-label">Produk terlaris</span>
             <span class="stat-value stat-value--small" id="statTopProduct">—</span>
           </div>
+          <div class="stat-card stat-card--warning">
+            <span class="stat-label">Stok menipis</span>
+            <span class="stat-value" id="statLowStock">0</span>
+          </div>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h2>Transaksi terbaru</h2>
+            <div><p class="panel-kicker">Aktivitas</p><h2>Transaksi terbaru</h2></div>
             <button class="link-btn" data-goto="riwayat">Lihat semua riwayat →</button>
           </div>
           <div id="recentTrxList" class="recent-list"></div>
+        </div>
+        <div class="insight-grid">
+          <div class="panel insight-panel">
+            <div class="panel-head"><div><p class="panel-kicker">Performa</p><h2>Produk paling diminati</h2></div><span class="mini-label">Semua waktu</span></div>
+            <div id="topProductList" class="insight-list"></div>
+          </div>
+          <div class="panel insight-panel">
+            <div class="panel-head"><div><p class="panel-kicker">Inventori</p><h2>Perlu diperhatikan</h2></div><button class="link-btn" data-goto="produk">Kelola produk →</button></div>
+            <div id="lowStockList" class="insight-list"></div>
+          </div>
         </div>
       </section>
 
@@ -108,7 +127,9 @@
           <div>
             <p class="eyebrow">Kasir</p>
             <h1>Transaksi</h1>
+            <p class="page-description">Pilih produk, atur jumlah, lalu selesaikan pembayaran pelanggan.</p>
           </div>
+          <span class="transaction-hint">Harga dan stok divalidasi server</span>
         </div>
 
         <div class="transaksi-layout">
@@ -130,7 +151,8 @@
             <div class="receipt-tape">
               <div class="receipt-tape-head">
                 <span class="receipt-store" id="receiptStoreName">Toko Saya</span>
-                <span class="receipt-label">Keranjang</span>
+                <span class="receipt-label">Keranjang aktif</span>
+                <span class="receipt-meta" id="receiptItemCount">0 item</span>
               </div>
               <div class="receipt-items" id="cartItems">
                 <p class="cart-empty" id="cartEmptyMsg">Keranjang masih kosong.</p>
@@ -146,6 +168,10 @@
               </div>
 
               <div class="pay-block">
+                <div class="field-row field-row--receipt">
+                  <div><label for="customerInput">Nama pelanggan</label><input type="text" id="customerInput" placeholder="Umum" maxlength="80" value="Umum"></div>
+                  <div><label for="paymentMethodInput">Pembayaran</label><select id="paymentMethodInput"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>Debit</option></select></div>
+                </div>
                 <label for="paidInput">Uang diterima</label>
                 <input type="number" id="paidInput" inputmode="numeric" placeholder="0" min="0">
                 <div class="receipt-row">
@@ -167,10 +193,11 @@
 
       <!-- PRODUK -->
       <section class="page" id="page-produk">
-        <div class="page-head">
+              <div class="page-head">
           <div>
-            <p class="eyebrow">Kelola</p>
+            <p class="eyebrow">Kelola inventori</p>
             <h1>Produk</h1>
+            <p class="page-description">Atur katalog, harga jual, stok, dan gambar produk.</p>
           </div>
           <button class="btn btn-primary" id="addProductBtn">+ Tambah Produk</button>
         </div>
@@ -206,9 +233,14 @@
       <section class="page" id="page-riwayat">
         <div class="page-head">
           <div>
-            <p class="eyebrow">Catatan</p>
+            <p class="eyebrow">Catatan penjualan</p>
             <h1>Riwayat Transaksi</h1>
+            <p class="page-description">Lacak pemasukan dan buka kembali nota transaksi.</p>
           </div>
+          <button class="btn btn-ghost" id="exportHistoryBtn">↓ Export CSV</button>
+        </div>
+        <div class="history-toolbar">
+          <div class="search-box"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="8.7" cy="8.7" r="5.7" stroke="currentColor" stroke-width="1.6"/><path d="M17 17l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="text" id="historySearch" placeholder="Cari nomor transaksi atau pelanggan..."></div>
         </div>
         <div class="panel">
           <table class="data-table">
@@ -216,6 +248,8 @@
               <tr>
                 <th>No. Transaksi</th>
                 <th>Tanggal</th>
+                <th>Pelanggan</th>
+                <th>Pembayaran</th>
                 <th>Item</th>
                 <th>Total</th>
                 <th>Dibayar</th>
@@ -260,11 +294,17 @@
           <p class="field-error" id="errProductPrice" hidden></p>
         </div>
       </div>
-      <div class="field">
-        <label for="productStock">Stok</label>
-        <input type="number" id="productStock" placeholder="0" min="0">
-        <p class="field-error" id="errProductStock" hidden></p>
-      </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="productStock">Stok</label>
+            <input type="number" id="productStock" placeholder="0" min="0">
+            <p class="field-error" id="errProductStock" hidden></p>
+          </div>
+          <div class="field">
+            <label for="productImage">URL gambar</label>
+            <input type="url" id="productImage" placeholder="https://...">
+          </div>
+        </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="productCancelBtn">Batal</button>
         <button type="submit" class="btn btn-primary">Simpan Produk</button>
@@ -326,6 +366,8 @@
       <div class="receipt-print-meta">
         <span id="rpTrxId">No. Transaksi: -</span>
         <span id="rpTrxDate">Tanggal: -</span>
+        <span id="rpCustomer">Pelanggan: Umum</span>
+        <span id="rpPaymentMethod">Pembayaran: Tunai</span>
       </div>
       <div class="receipt-print-divider"></div>
       <div id="rpItems" class="receipt-print-items"></div>
@@ -352,10 +394,10 @@
 <!-- ===== TOAST ===== -->
 <div class="toast" id="toast"></div>
 
-<script src="js/api.js"></script>
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
-<script src="js/transactions.js"></script>
-<script src="js/app.js"></script>
+<script src="js/api.js?v=20260823"></script>
+<script src="js/products.js?v=20260823"></script>
+<script src="js/cart.js?v=20260823"></script>
+<script src="js/transactions.js?v=20260823"></script>
+<script src="js/app.js?v=20260823"></script>
 </body>
 </html>

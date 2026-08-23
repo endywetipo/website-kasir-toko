@@ -35,6 +35,8 @@ async function completeTransaction() {
   const payload = {
     items: cart.map((item) => ({ productId: item.productId, quantity: item.quantity })),
     paid: Number(paidRaw),
+    customer: document.getElementById("customerInput").value.trim() || "Umum",
+    paymentMethod: document.getElementById("paymentMethodInput").value,
   };
 
   payBtn.disabled = true;
@@ -45,6 +47,8 @@ async function completeTransaction() {
     await refreshProductViews();
     await refreshTransactionsCache();
     renderHistoryTable();
+    document.getElementById("customerInput").value = "Umum";
+    document.getElementById("paymentMethodInput").value = "Tunai";
     showToast(`Transaksi ${transaction.id} berhasil.`, "success");
     openReceiptModal(transaction);
   } catch (err) {
@@ -78,11 +82,21 @@ function renderHistoryTable() {
   }
   emptyHint.hidden = true;
 
-  const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+  const query = (document.getElementById("historySearch")?.value || "").trim().toLowerCase();
+  const filtered = transactions.filter((t) => !query || `${t.id} ${t.customer || "Umum"} ${t.paymentMethod || "Tunai"}`.toLowerCase().includes(query));
+  if (filtered.length === 0) {
+    tbody.innerHTML = "";
+    emptyHint.hidden = false;
+    emptyHint.textContent = query ? "Tidak ada transaksi yang cocok dengan pencarian." : "Belum ada transaksi.";
+    return;
+  }
+  const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
   tbody.innerHTML = sorted.map((t) => `
     <tr>
       <td class="cell-price">${t.id}</td>
       <td>${formatDateTime(t.date)}</td>
+      <td>${escapeHtml(t.customer || "Umum")}</td>
+      <td><span class="payment-pill">${escapeHtml(t.paymentMethod || "Tunai")}</span></td>
       <td>${t.items.length} item</td>
       <td class="cell-total">${formatRupiah(t.total)}</td>
       <td class="cell-price">${formatRupiah(t.paid)}</td>
@@ -107,6 +121,8 @@ function openReceiptModal(transaction) {
   document.getElementById("rpAddress").textContent = settingsCache.storeAddress || "";
   document.getElementById("rpTrxId").textContent = `No. Transaksi: ${transaction.id}`;
   document.getElementById("rpTrxDate").textContent = `Tanggal: ${formatDateTime(transaction.date)}`;
+  document.getElementById("rpCustomer").textContent = `Pelanggan: ${transaction.customer || "Umum"}`;
+  document.getElementById("rpPaymentMethod").textContent = `Pembayaran: ${transaction.paymentMethod || "Tunai"}`;
   document.getElementById("rpItems").innerHTML = transaction.items.map((item) => `
     <div class="receipt-print-item-row">
       <span>${escapeHtml(item.name)} x${item.quantity}</span>
@@ -118,6 +134,26 @@ function openReceiptModal(transaction) {
   document.getElementById("rpChange").textContent = formatRupiah(transaction.change);
 
   openModal("receiptModalOverlay");
+}
+
+function exportHistoryCsv() {
+  if (!transactions.length) {
+    showToast("Belum ada transaksi untuk diekspor.", "error");
+    return;
+  }
+  const headers = ["No. Transaksi", "Tanggal", "Pelanggan", "Metode Pembayaran", "Total", "Dibayar", "Kembalian"];
+  const rows = transactions.map((t) => [t.id, formatDateTime(t.date), t.customer || "Umum", t.paymentMethod || "Tunai", t.total, t.paid, t.change]);
+  const csv = [headers, ...rows].map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\\n");
+  const blob = new Blob(["\\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `riwayat-transaksi-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  showToast("Riwayat transaksi berhasil diekspor.", "success");
 }
 
 function openReceiptById(transactionId) {

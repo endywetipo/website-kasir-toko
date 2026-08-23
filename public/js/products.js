@@ -8,6 +8,11 @@ let products = [];
 let productSearchTerm = "";
 let productCategoryTerm = "";
 let deleteTargetProductId = null;
+const placeholderProductImage = "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=85";
+
+function getProductImage(product) {
+  return product.image || placeholderProductImage;
+}
 
 function formatRupiah(amount) {
   const n = Number(amount) || 0;
@@ -119,7 +124,7 @@ function renderProductTable() {
     const low = p.stock <= 3;
     return `
       <tr>
-        <td class="prod-name-cell">${escapeHtml(p.name)}</td>
+        <td class="prod-name-cell"><div class="product-cell"><img class="product-thumb" src="${escapeHtml(getProductImage(p))}" alt="" loading="lazy"><div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.createdAt || "Produk katalog")}</small></div></div></td>
         <td><span class="cat-badge">${escapeHtml(p.category)}</span></td>
         <td class="cell-price">${formatRupiah(p.price)}</td>
         <td><span class="stock-badge ${low ? "is-low" : ""}">${p.stock}</span></td>
@@ -159,10 +164,10 @@ function renderProductGrid() {
     const out = p.stock <= 0;
     return `
       <div class="product-card ${out ? "is-out" : ""}">
-        <span class="pc-cat">${escapeHtml(p.category)}</span>
+        <div class="product-image-wrap"><img class="product-image" src="${escapeHtml(getProductImage(p))}" alt="${escapeHtml(p.name)}" loading="lazy"><span class="pc-cat">${escapeHtml(p.category)}</span></div>
         <span class="pc-name">${escapeHtml(p.name)}</span>
         <span class="pc-price">${formatRupiah(p.price)}</span>
-        <span class="pc-stock">Stok: ${p.stock}</span>
+        <span class="pc-stock ${out ? "pc-stock--out" : Number(p.stock) <= 5 ? "pc-stock--low" : ""}">${out ? "Stok habis" : `${p.stock} stok tersedia`}</span>
         <button class="pc-add" data-add-to-cart="${p.id}" ${out ? "disabled" : ""}>
           ${out ? "Stok habis" : "+ Tambah"}
         </button>
