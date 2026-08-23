@@ -1,0 +1,16 @@
+{
+  "name": "website-kasir-fullstack",
+  "version": "1.0.0",
+  "description": "Website Kasir Sederhana - full-stack (Node.js + Express + SQLite)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

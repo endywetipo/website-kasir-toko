@@ -1,0 +1,5 @@
+node_modules/
+db/kasir.db
+db/kasir.db-shm
+db/kasir.db-wal
+npm-debug.log

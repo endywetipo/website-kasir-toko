@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir — Website Kasir Sederhana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="icon-btn" id="menuToggle" aria-label="Buka menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-mark">K</span>
+        <div class="brand-text">
+          <span class="brand-store" id="storeName">Toko Saya</span>
+          <span class="brand-sub">Kasir Digital</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="clock" id="clock">--:--</span>
+      <button class="icon-btn" id="darkModeToggle" aria-label="Mode gelap/terang">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 2v2M10 16v2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M2 10h2M16 10h2M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="10" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Pengaturan toko">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" stroke="currentColor" stroke-width="1.6"/><path d="M16.2 12.3a1.4 1.4 0 00.28 1.54l.05.05a1.7 1.7 0 11-2.4 2.4l-.05-.05a1.4 1.4 0 00-1.54-.28 1.4 1.4 0 00-.84 1.28v.14a1.7 1.7 0 01-3.4 0v-.08a1.4 1.4 0 00-.92-1.28 1.4 1.4 0 00-1.54.28l-.05.05a1.7 1.7 0 11-2.4-2.4l.05-.05a1.4 1.4 0 00.28-1.54 1.4 1.4 0 00-1.28-.84H2.6a1.7 1.7 0 010-3.4h.08a1.4 1.4 0 001.28-.92 1.4 1.4 0 00-.28-1.54l-.05-.05a1.7 1.7 0 112.4-2.4l.05.05a1.4 1.4 0 001.54.28h.06a1.4 1.4 0 00.84-1.28V2.6a1.7 1.7 0 013.4 0v.08a1.4 1.4 0 00.84 1.28h.06a1.4 1.4 0 001.54-.28l.05-.05a1.7 1.7 0 112.4 2.4l-.05.05a1.4 1.4 0 00-.28 1.54v.06a1.4 1.4 0 001.28.84h.14a1.7 1.7 0 010 3.4h-.08a1.4 1.4 0 00-1.28.84z" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- ===== SIDEBAR ===== -->
+    <nav class="sidebar" id="sidebar">
+      <button class="nav-item is-active" data-page="dashboard">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6.5" height="6.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="transaksi">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="7" cy="16" r="1.3" stroke="currentColor" stroke-width="1.4"/><circle cx="14.5" cy="16" r="1.3" stroke="currentColor" stroke-width="1.4"/><path d="M1.7 2.5h1.9l1.8 9.6a1.5 1.5 0 001.5 1.2h7.4a1.5 1.5 0 001.5-1.2l1.2-6.3H4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Transaksi</span>
+      </button>
+      <button class="nav-item" data-page="produk">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2.5 6.2l7.5-3.7 7.5 3.7-7.5 3.6-7.5-3.6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2.5 6.2v7.6l7.5 3.6M17.5 6.2v7.6l-7.5 3.6v-7.6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>Produk</span>
+      </button>
+      <button class="nav-item" data-page="riwayat">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3.5 3v5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.9 12.3a6.5 6.5 0 106-9.3 6.5 6.5 0 00-6.4 4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 6.7v3.6l2.6 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Riwayat</span>
+      </button>
+      <div class="sidebar-foot">
+        <p>Data tersimpan di browser ini saja.</p>
+      </div>
+    </nav>
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <section class="page is-active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Ringkasan</p>
+            <h1>Dashboard</h1>
+          </div>
+          <span class="today-date" id="todayDate"></span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">Transaksi hari ini</span>
+            <span class="stat-value" id="statTrxCount">0</span>
+          </div>
+          <div class="stat-card stat-card--accent">
+            <span class="stat-label">Pendapatan hari ini</span>
+            <span class="stat-value" id="statRevenue">Rp0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Jumlah produk</span>
+            <span class="stat-value" id="statProductCount">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Produk terlaris</span>
+            <span class="stat-value stat-value--small" id="statTopProduct">—</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Transaksi terbaru</h2>
+            <button class="link-btn" data-goto="riwayat">Lihat semua riwayat →</button>
+          </div>
+          <div id="recentTrxList" class="recent-list"></div>
+        </div>
+      </section>
+
+      <!-- TRANSAKSI -->
+      <section class="page" id="page-transaksi">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Kasir</p>
+            <h1>Transaksi</h1>
+          </div>
+        </div>
+
+        <div class="transaksi-layout">
+          <div class="transaksi-catalog">
+            <div class="search-row">
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="8.7" cy="8.7" r="5.7" stroke="currentColor" stroke-width="1.6"/><path d="M17 17l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <input type="text" id="trxSearch" placeholder="Cari produk...">
+              </div>
+              <select id="trxCategoryFilter">
+                <option value="">Semua kategori</option>
+              </select>
+            </div>
+            <div class="product-grid" id="trxProductGrid"></div>
+            <p class="empty-hint" id="trxEmptyHint" hidden>Belum ada produk. Tambahkan produk dulu di halaman Produk.</p>
+          </div>
+
+          <aside class="receipt-panel">
+            <div class="receipt-tape">
+              <div class="receipt-tape-head">
+                <span class="receipt-store" id="receiptStoreName">Toko Saya</span>
+                <span class="receipt-label">Keranjang</span>
+              </div>
+              <div class="receipt-items" id="cartItems">
+                <p class="cart-empty" id="cartEmptyMsg">Keranjang masih kosong.</p>
+              </div>
+              <div class="receipt-divider"></div>
+              <div class="receipt-row">
+                <span>Subtotal</span>
+                <span id="cartSubtotal">Rp0</span>
+              </div>
+              <div class="receipt-row receipt-row--total">
+                <span>Total</span>
+                <span id="cartTotal">Rp0</span>
+              </div>
+
+              <div class="pay-block">
+                <label for="paidInput">Uang diterima</label>
+                <input type="number" id="paidInput" inputmode="numeric" placeholder="0" min="0">
+                <div class="receipt-row">
+                  <span>Kembalian</span>
+                  <span id="cartChange">Rp0</span>
+                </div>
+                <p class="field-error" id="paidError" hidden></p>
+              </div>
+
+              <div class="receipt-actions">
+                <button class="btn btn-ghost" id="clearCartBtn">Kosongkan Keranjang</button>
+                <button class="btn btn-primary" id="payBtn">Bayar</button>
+              </div>
+              <div class="receipt-tear" aria-hidden="true"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- PRODUK -->
+      <section class="page" id="page-produk">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Kelola</p>
+            <h1>Produk</h1>
+          </div>
+          <button class="btn btn-primary" id="addProductBtn">+ Tambah Produk</button>
+        </div>
+
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="8.7" cy="8.7" r="5.7" stroke="currentColor" stroke-width="1.6"/><path d="M17 17l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input type="text" id="productSearch" placeholder="Cari produk...">
+          </div>
+          <select id="productCategoryFilter">
+            <option value="">Semua kategori</option>
+          </select>
+        </div>
+
+        <div class="panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Produk</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+          </table>
+          <p class="empty-hint" id="productEmptyHint" hidden>Belum ada produk. Klik "Tambah Produk" untuk mulai.</p>
+        </div>
+      </section>
+
+      <!-- RIWAYAT -->
+      <section class="page" id="page-riwayat">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Catatan</p>
+            <h1>Riwayat Transaksi</h1>
+          </div>
+        </div>
+        <div class="panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No. Transaksi</th>
+                <th>Tanggal</th>
+                <th>Item</th>
+                <th>Total</th>
+                <th>Dibayar</th>
+                <th>Kembalian</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+          <p class="empty-hint" id="historyEmptyHint" hidden>Belum ada transaksi.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== MODAL: PRODUK ===== -->
+<div class="modal-overlay" id="productModalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="productModalTitle">Tambah Produk</h3>
+      <button class="icon-btn" id="productModalClose" aria-label="Tutup">✕</button>
+    </div>
+    <form id="productForm">
+      <input type="hidden" id="productId">
+      <div class="field">
+        <label for="productName">Nama produk</label>
+        <input type="text" id="productName" placeholder="Contoh: Kopi Hitam">
+        <p class="field-error" id="errProductName" hidden></p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="productCategory">Kategori</label>
+          <input type="text" id="productCategory" placeholder="Contoh: Minuman" list="categoryList">
+          <datalist id="categoryList"></datalist>
+          <p class="field-error" id="errProductCategory" hidden></p>
+        </div>
+        <div class="field">
+          <label for="productPrice">Harga (Rp)</label>
+          <input type="number" id="productPrice" placeholder="0" min="0">
+          <p class="field-error" id="errProductPrice" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="productStock">Stok</label>
+        <input type="number" id="productStock" placeholder="0" min="0">
+        <p class="field-error" id="errProductStock" hidden></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="productCancelBtn">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Produk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: KONFIRMASI HAPUS ===== -->
+<div class="modal-overlay" id="confirmModalOverlay">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3>Hapus produk?</h3>
+      <button class="icon-btn" id="confirmModalClose" aria-label="Tutup">✕</button>
+    </div>
+    <p class="confirm-text" id="confirmText">Produk ini akan dihapus secara permanen.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Batal</button>
+      <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: SETTINGS ===== -->
+<div class="modal-overlay" id="settingsModalOverlay">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3>Pengaturan Toko</h3>
+      <button class="icon-btn" id="settingsModalClose" aria-label="Tutup">✕</button>
+    </div>
+    <form id="settingsForm">
+      <div class="field">
+        <label for="settingStoreName">Nama toko</label>
+        <input type="text" id="settingStoreName" placeholder="Toko Saya">
+      </div>
+      <div class="field">
+        <label for="settingStoreAddress">Alamat (untuk nota)</label>
+        <input type="text" id="settingStoreAddress" placeholder="Jl. Contoh No. 10">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="settingsCancelBtn">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: NOTA / DETAIL TRANSAKSI ===== -->
+<div class="modal-overlay" id="receiptModalOverlay">
+  <div class="modal modal-receipt">
+    <div class="modal-head">
+      <h3>Nota Transaksi</h3>
+      <button class="icon-btn" id="receiptModalClose" aria-label="Tutup">✕</button>
+    </div>
+    <div id="receipt" class="receipt-print">
+      <div class="receipt-print-store" id="rpStore">TOKO SAYA</div>
+      <div class="receipt-print-address" id="rpAddress"></div>
+      <div class="receipt-print-divider"></div>
+      <div class="receipt-print-meta">
+        <span id="rpTrxId">No. Transaksi: -</span>
+        <span id="rpTrxDate">Tanggal: -</span>
+      </div>
+      <div class="receipt-print-divider"></div>
+      <div id="rpItems" class="receipt-print-items"></div>
+      <div class="receipt-print-divider"></div>
+      <div class="receipt-print-row receipt-print-row--bold">
+        <span>Total</span><span id="rpTotal">Rp0</span>
+      </div>
+      <div class="receipt-print-row">
+        <span>Dibayar</span><span id="rpPaid">Rp0</span>
+      </div>
+      <div class="receipt-print-row">
+        <span>Kembalian</span><span id="rpChange">Rp0</span>
+      </div>
+      <div class="receipt-print-divider"></div>
+      <p class="receipt-print-thanks">Terima kasih!</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="receiptCloseBtn">Tutup</button>
+      <button type="button" class="btn btn-primary" id="receiptPrintBtn">Cetak Nota</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/transactions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
